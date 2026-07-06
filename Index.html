@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>쉽게 따라 하는 스마트 자리/모둠 배치 웹앱 설명서</title>
+  
+  <!-- Pretendard 웹 폰트 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+  <!-- Bootstrap 5 및 Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      line-height: 1.7;
+      word-break: keep-all; /* 한글 어절 단위로 자동 줄바꿈 보장 */
+    }
+    
+    .hero-section {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #ffffff;
+      padding: 50px 0;
+      margin-bottom: 40px;
+      border-bottom: 4px solid #3b82f6;
+    }
+
+    .hero-title {
+      font-weight: 800;
+      font-size: 2.2rem;
+      letter-spacing: -1px;
+    }
+
+    .section-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      margin-bottom: 30px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .step-header {
+      background-color: #f1f5f9;
+      padding: 15px 25px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .step-number {
+      font-weight: 800;
+      color: #2563eb;
+      font-size: 1.05rem;
+    }
+
+    .step-title {
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #0f172a;
+      margin-bottom: 0;
+    }
+
+    .manual-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .manual-step {
+      position: relative;
+      padding-left: 30px;
+      margin-bottom: 20px;
+    }
+
+    .manual-step::before {
+      content: attr(data-step);
+      position: absolute;
+      left: 0;
+      top: 3px;
+      width: 20px;
+      height: 20px;
+      background-color: #2563eb;
+      color: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .manual-step-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #1e293b;
+      margin-bottom: 5px;
+    }
+
+    .manual-step-desc {
+      font-size: 0.95rem;
+      color: #475569;
+    }
+
+    /* 코드로 구현한 시뮬레이션 그래픽 박스 */
+    .graphic-box {
+      background-color: #f1f5f9;
+      border-left: 1px solid #e2e8f0;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 380px;
+      position: relative;
+    }
+
+    .mock-tab-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+      width: 120px;
+      height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .mock-tab-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .note-box {
+      background-color: #fffbeb;
+      border-left: 4px solid #d97706;
+      padding: 15px;
+      border-radius: 4px;
+      color: #78350f;
+      font-size: 0.9rem;
+      margin-top: 15px;
+    }
+
+    .tip-box {
+      background-color: #f0fdf4;
+      border-left: 4px solid #10b981;
+      border-radius: 0 8px 8px 0;
+      padding: 15px;
+      margin-top: 15px;
+      color: #14532d;
+      font-size: 0.9rem;
+    }
+
+    /* 툴바 아이템 공통 스타일 */
+    .mock-toolbar-btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+
+    .mock-toolbar-select {
+      height: 38px;
+      width: 85px;
+      border: 1px solid #e2e8f0;
+      background-color: #ffffff;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 성별 원형 버튼 */
+    .gender-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    /* 우측 제어 툴바 버튼 */
+    .right-setting-btn {
+      width: 90px;
+      height: 30px;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: start;
+      padding-left: 8px;
+      gap: 5px;
+    }
+
+    /* 책상 배치 디자인 */
+    .desk-unit {
+      width: 48px;
+      height: 40px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .desk-seat {
+      background-color: #eff6ff;
+      border: 1.5px dashed #3b82f6;
+      color: #3b82f6;
+    }
+
+    .desk-empty {
+      background-color: #f8fafc;
+      border: 1.5px dashed #e2e8f0;
+      color: #94a3b8;
+    }
+
+    /* 실제 학생이 앉은 책상 디자인 */
+    .desk-student-card {
+      width: 62px;
+      height: 46px;
+      border-radius: 6px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      border: 1px solid transparent;
+    }
+
+    .desk-student-boy {
+      background-color: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .desk-student-girl {
+      background-color: #fdf2f8;
+      border-color: #fbcfe8;
+      color: #9d174d;
+    }
+
+    /* 모둠 삼각 배치 박스 디자인 */
+    .mock-group-box-tri {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      width: 140px;
+      height: 125px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* 설명 06 미니 책상 스타일 */
+    .mini-desk-unit {
+      width: 46px;
+      height: 36px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .mini-desk-seat {
+      background-color: #eff6ff;
+      border: 1.5px dashed #3b82f6;
+      color: #3b82f6;
+    }
+
+    .mini-desk-empty {
+      background-color: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      color: #94a3b8;
+    }
+
+    /* 미니 삼각 모둠 박스 */
+    .mini-group-box-tri {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px;
+      width: 130px;
+      height: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* 드롭다운 예시 이미지 코딩 스타일 */
+    .mock-dropdown-container {
+      background-color: #ffffff;
+      border: 1.5px solid #000000;
+      border-radius: 6px;
+      overflow: hidden;
+      width: 160px;
+      font-family: inherit;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+    }
+
+    .mock-dropdown-header {
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #000000;
+      background-color: #ffffff;
+      text-align: center;
+      border-bottom: 1.5px solid #000000;
+    }
+
+    .mock-dropdown-list {
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .mock-dropdown-item {
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #000000;
+      text-align: left;
+    }
+
+    .mock-dropdown-item.active-blue {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 제목 -->
+  <header class="hero-section text-center text-md-start">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-9">
+          <h1 class="hero-title"><i class="bi bi-book-half me-2"></i> 쉽게 쓰는 자리/모둠 배치 설명서</h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 설명 -->
+  <main class="container">
+
+    <!-- 1단계: 명단 관리 기본 및 붙여넣기 (명단 관리 설명 슬라이드 1) -->
+    <div class="section-card">
+      <div class="step-header">
+        <span class="step-title"><i class="bi bi-people-fill me-2 text-primary"></i>1. 학생 명단 관리 표 조작과 복사/붙여넣기 기능</span>
+        <span class="step-number">설명 01</span>
+      </div>
+      <div class="row g-0">
+        <div class="col-lg-7 p-4">
+          <ul class="manual-list">
+            <li class="manual-step" data-step="1">
+              <div class="manual-step-title"><strong>'명단 설정'</strong> 탭으로 전환</div>
+              <div class="manual-step-desc">화면 중앙 메뉴에서 <strong>'명단 설정'</strong> 단추를 클릭합니다. 자리가 배치되어 있던 화면이 잠시 닫히고, 넓은 표 형태의 학생 명단 에디터 창이 열립니다.</div>
+            </li>
+            <li class="manual-step" data-step="2">
+              <div class="manual-step-title">엑셀/구글시트에서 한 번에 붙여넣기 (Ctrl + V)</div>
+              <div class="manual-step-desc">
+                기존에 엑셀이나 한글 문서에 작성해 둔 [학번, 이름, 성별] 학생 목록 범위를 마우스로 드래그하여 복사(<strong>Ctrl + C</strong>)한 뒤, 웹 화면의 첫 번째 입력칸을 선택하고 <strong>Ctrl + V</strong> 단축키를 누르면 여러 명의 학생 데이터가 행과 열에 맞추어 자동으로 한 번에 쫘르륵 붙여넣어집니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="3">
+              <div class="manual-step-title">인라인 셀 클릭 및 5자리 학번 규칙</div>
+              <div class="manual-step-desc">
+                마우스로 빈칸을 클릭하여 타자로 정보를 직접 고쳐 쓸 수 있습니다.
+                <div class="tip-box my-2 py-2">
+                  <strong>학번 적는 약속:</strong> 학년 + 반 + 번호 순서의 <strong>5자리 고유학번</strong>을 적어 줍니다. (예: 1학년 3반 9번은 <code>10309</code>)
+                </div>
+              </div>
+            </li>
+            <li class="manual-step" data-step="4">
+              <div class="manual-step-title">되돌리기 (Ctrl + Z) 및 시트 동기화</div>
+              <div class="manual-step-desc">
+                타자를 실수했을 때는 키보드의 <strong>Ctrl + Z</strong>를 눌러 방금 적은 글자나 설정을 이전 단계로 연속 되돌릴 수 있습니다.
+                마지막에 <strong>'명단 저장'</strong>을 누르면 구글 시트에 자동으로 백업 기록됩니다.
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="col-lg-5 graphic-box">
+          
+          <!-- 상단: 가로형 3개 카드 메뉴 렌더링 -->
+          <div class="d-flex justify-content-center align-items-center gap-3 p-2 w-100" style="background: transparent;">
+            
+            <!-- 명단 설정 카드 (①번 가이드 타겟) -->
+            <div class="mock-tab-card" style="position: relative;">
+              <i class="bi bi-people-fill mb-2" style="font-size: 2.1rem; color: #107c41;"></i>
+              <span class="fw-bold" style="font-size: 0.85rem; color: #334155; letter-spacing: -0.5px;">명단 설정</span>
+              
+              <!-- ①번 가이드 사각형 및 유니코드 마크오버레이 -->
+              <div style="position: absolute; border: 3px solid #2563eb; top: -5px; left: -5px; right: -5px; bottom: -5px; border-radius: 18px; pointer-events: none; z-index: 10;">
+                <span style="position: absolute; top: -28px; left: -2px; font-size: 1.2rem; color: #2563eb; font-weight: 900; line-height: 1;">①</span>
+              </div>
+            </div>
+            
+            <div class="mock-tab-card">
+              <i class="bi bi-grid-3x3-gap-fill mb-2" style="font-size: 2.1rem; color: #4f46e5;"></i>
+              <span class="fw-bold" style="font-size: 0.85rem; color: #334155; letter-spacing: -0.5px;">자리 배치</span>
+            </div>
+            
+            <div class="mock-tab-card">
+              <i class="bi bi-people mb-2" style="font-size: 2.1rem; color: #6366f1;"></i>
+              <span class="fw-bold" style="font-size: 0.85rem; color: #334155; letter-spacing: -0.5px;">모둠 배치</span>
+            </div>
+          </div>
+
+          <!-- 하단: 보내주신 학생 명단 관리 표 및 필터바 코드로 완벽 재현 -->
+          <div class="bg-white p-3 rounded-4 border shadow-sm w-100 mt-3" style="max-width: 480px; font-size: 0.72rem; text-align: left; position: relative;">
+            
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+              <div class="fw-bold text-dark" style="font-size: 0.8rem;">
+                <i class="bi bi-people-fill text-success me-1"></i> 학생 명단 관리
+              </div>
+              
+              <!-- ④번 가이드 타겟 -->
+              <div style="font-size: 0.62rem; color: #94a3b8; font-style: italic; position: relative; padding: 2px 4px;">
+                되돌리기: Ctrl + Z 지원 (연속 작동)
+                
+                <!-- ④번 가이드 오버레이 -->
+                <div style="position: absolute; border: 3px solid #2563eb; top: -3px; left: -4px; right: -4px; bottom: -3px; border-radius: 4px; pointer-events: none; z-index: 10;">
+                  <span style="position: absolute; top: -20px; left: -2px; font-size: 1.1rem; color: #2563eb; font-weight: 900; line-height: 1;">④</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-1 mb-2 bg-light p-2 rounded-3 border">
+              <div class="col-3">
+                <div style="font-size: 0.58rem; color: #64748b; font-weight: 700; margin-bottom: 2px;">학년 필터</div>
+                <select class="form-select py-0 px-1" style="font-size: 0.62rem; height: 20px; border-radius: 4px;"><option>전체 학년</option></select>
+              </div>
+              <div class="col-3">
+                <div style="font-size: 0.58rem; color: #64748b; font-weight: 700; margin-bottom: 2px;">학년 필터</div>
+                <select class="form-select py-0 px-1" style="font-size: 0.62rem; height: 20px; border-radius: 4px;"><option>전체 반</option></select>
+              </div>
+              <div class="col-3">
+                <div style="font-size: 0.58rem; color: #64748b; font-weight: 700; margin-bottom: 2px;">번호 검색</div>
+                <input type="text" class="form-control py-0 px-1" style="font-size: 0.62rem; height: 20px; border-radius: 4px;" placeholder="번호 입력" readonly>
+              </div>
+              <div class="col-3">
+                <div style="font-size: 0.58rem; color: #64748b; font-weight: 700; margin-bottom: 2px;">이름 검색</div>
+                <input type="text" class="form-control py-0 px-1" style="font-size: 0.62rem; height: 20px; border-radius: 4px;" placeholder="이름 입력" readonly>
+              </div>
+            </div>
+
+            <!-- ②번 가이드 타겟 -->
+            <div class="border rounded-3 overflow-hidden bg-white" style="position: relative;">
+              <table class="table table-sm align-middle text-center mb-0" style="font-size: 0.62rem; table-layout: fixed;">
+                <thead class="table-light">
+                  <tr style="font-weight: 700; background-color: #f8fafc;">
+                    <th style="width: 25%; font-size: 0.58rem; padding: 4px 2px;">학번 (5자리 직접 입력)</th>
+                    <th style="width: 15%; padding: 4px 2px;">이름</th>
+                    <th style="width: 13%; padding: 4px 2px;">성별</th>
+                    <th style="width: 15%; padding: 4px 2px;">배려석 우선</th>
+                    <th style="width: 15%; padding: 4px 2px;">상생 짝꿍</th>
+                    <th style="width: 17%; padding: 4px 2px;">기피 짝꿍</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <!-- ③번 가이드 타겟 -->
+                    <td class="p-1" style="position: relative;">
+                      <input type="text" class="form-control text-center py-0 px-1" style="font-size: 0.62rem; height: 18px; border-radius: 4px;" value="10101" readonly>
+                      
+                      <!-- ③번 가이드 오버레이 -->
+                      <div style="position: absolute; border: 2.5px solid #2563eb; top: 1px; left: 1px; right: 1px; bottom: 1px; border-radius: 5px; pointer-events: none; z-index: 10;">
+                        <span style="position: absolute; top: -19px; left: -1px; font-size: 1.05rem; color: #2563eb; font-weight: 900; line-height: 1;">③</span>
+                      </div>
+                    </td>
+                    <td class="p-1"><input type="text" class="form-control text-center py-0 px-1" style="font-size: 0.62rem; height: 18px; border-radius: 4px;" value="홍길동" readonly></td>
+                    <td class="p-1"><input type="text" class="form-control text-center py-0 px-1" style="font-size: 0.62rem; height: 18px; border-radius: 4px;" value="남" readonly></td>
+                    <td class="p-1"><input type="checkbox" class="form-check-input" style="width: 12px; height: 12px; margin-top: 2px;" disabled></td>
+                    <td class="p-1"><div class="border text-center py-0" style="font-size: 0.58rem; height: 18px; line-height: 16px; border-radius: 4px; color: #94a3b8; background-color: #fcfcfc;">선택 안 함</div></td>
+                    <td class="p-1"><div class="border text-center py-0" style="font-size: 0.58rem; height: 18px; line-height: 16px; border-radius: 4px; color: #94a3b8; background-color: #fcfcfc;">선택 안 함</div></td>
+                  </tr>
+                  <tr>
+                    <td class="p-1"><input type="text" class="form-control text-center py-0 px-1" style="font-size: 0.62rem; height: 18px; border-radius: 4px;" value="10102" readonly></td>
+                    <td class="p-1"><input type="text" class="form-control text-center py-0 px-1" style="font-size: 0.62rem; height: 18px; border-radius: 4px;" value="김철수" readonly></td>
+                    <td class="p-1"><input type="text" class="form-control text-center py-0 px-1" style="font-size: 0.62rem; height: 18px; border-radius: 4px;" value="여" readonly></td>
+                    <td class="p-1"><input type="checkbox" class="form-check-input" style="width: 12px; height: 12px; margin-top: 2px;" disabled></td>
+                    <td class="p-1"><div class="border text-center py-0" style="font-size: 0.58rem; height: 18px; line-height: 16px; border-radius: 4px; color: #94a3b8; background-color: #fcfcfc;">선택 안 함</div></td>
+                    <td class="p-1"><div class="border text-center py-0" style="font-size: 0.58rem; height: 18px; line-height: 16px; border-radius: 4px; color: #94a3b8; background-color: #fcfcfc;">선택 안 함</div></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- ②번 가이드 오버레이 -->
+              <div style="position: absolute; border: 3px solid #2563eb; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 8px; pointer-events: none; z-index: 9;">
+                <span style="position: absolute; top: -26px; left: -1px; font-size: 1.25rem; color: #2563eb; font-weight: 900; line-height: 1;">②</span>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2단계: 짝꿍 지정 및 조건 관리 (명단 관리 설명 슬라이드 2) -->
+    <div class="section-card">
+      <div class="step-header">
+        <span class="step-title"><i class="bi bi-person-heart me-2 text-primary"></i>2. 마우스 클릭식 짝꿍 선택과 배려석 옵션 조작법</span>
+        <span class="step-number">설명 02</span>
+      </div>
+      <div class="row g-0">
+        <div class="col-lg-7 p-4">
+          <p class="desc-text">학생들 간의 관계(상생/기피)를 복잡한 학번 입력 없이 마우스 클릭만으로 쉽게 정하여 최적의 자리 배치를 조율하는 세부 기능 설명입니다.</p>
+          <ul class="manual-list">
+            <li class="manual-step" data-step="1">
+              <div class="manual-step-title">마우스 클릭으로 짝꿍 간편하게 고르기</div>
+              <div class="manual-step-desc">
+                학번을 수동으로 외워 적을 필요가 없습니다. 명단 표의 '상생 짝꿍' 또는 '기피 짝꿍' 칸을 마우스로 클릭하면 <strong>우리 반 학생들의 이름이 적힌 선택창</strong>이 나타납니다.
+                마우스 클릭만으로 여러 명의 학생을 편하게 짝꿍으로 선택하거나 목록에서 제외할 수 있습니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="2">
+              <div class="manual-step-title">상생 짝꿍 지정 및 동작 원리</div>
+              <div class="manual-step-desc">
+                "친하게 지내야 하거나 배려를 위해 꼭 서로 옆자리에 이웃하여 앉혀야 하는 짝꿍"을 연결합니다.
+                컴퓨터가 자동 배치를 돌릴 때 엄청난 보너스 점수(가점)를 부여하여 이 둘을 최우선적으로 단단히 붙여서 앉혀 줍니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="3">
+              <div class="manual-step-title">기피 짝꿍 지정 및 동작 원리</div>
+              <div class="manual-step-desc">
+                "수업 방해나 다툼이 우려되어 절대로 가로나 세로로 이웃하게 붙여 앉히면 안 되는 짝꿍"을 지정합니다.
+                컴퓨터가 계산할 때 큰 패널티 벌점을 매겨, 100회 연산 중 이 둘이 이웃하게 된 배치는 무조건 탈락시키고 멀리 떨어뜨려 놓습니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="4">
+              <div class="manual-step-title">배려석 원터치 체크박스 조작</div>
+              <div class="manual-step-desc">
+                건강이나 시력 문제 등으로 앞자리를 먼저 선점해야 하는 학생은 명단 표의 '배려석' 열에 있는 체크박스를 클릭해 둡니다.
+                이 설정은 배치 시 앞1~2열에 자동 선점하는 기준으로 활용됩니다.
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="col-lg-5 graphic-box" style="padding-top: 15px; min-height: 420px;">
+          <!-- 짝꿍 설정 표 부분 렌더링 -->
+          <div class="bg-white p-3 rounded-4 border shadow-sm w-100 text-left" style="width: 100%; max-width: 520px; font-size: 0.88rem; position: relative; min-height: 250px;">
+            
+            <div class="border rounded-3 overflow-hidden bg-white">
+              <table class="table table-sm align-middle text-center mb-0" style="font-size: 0.88rem; table-layout: fixed; width: 100%;">
+                <thead class="table-light">
+                  <tr style="font-weight: 700; background-color: #f8fafc; height: 38px;">
+                    <th style="width: 20%; padding: 6px 4px; font-size: 0.9rem;">이름</th>
+                    <th style="width: 25%; padding: 6px 4px; font-size: 0.9rem;">배려석 우선</th>
+                    <th style="width: 28%; padding: 6px 4px; font-size: 0.9rem;">상생 짝꿍</th>
+                    <th style="width: 27%; padding: 6px 4px; font-size: 0.9rem;">기피 짝꿍</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="height: 44px;">
+                    <td class="p-1 font-weight-bold" style="font-size: 0.9rem;">홍길동</td>
+                    
+                    <!-- ④번 가이드 타겟 -->
+                    <td class="p-1" style="position: relative;">
+                      <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                        <input type="checkbox" class="form-check-input" style="width: 18px; height: 18px; cursor: default;" checked disabled>
+                      </div>
+                      
+                      <!-- ④번 가이드 오버레이 -->
+                      <div style="position: absolute; border: 3px solid #2563eb; top: 3px; left: 15px; right: 15px; bottom: 3px; border-radius: 5px; pointer-events: none; z-index: 10;">
+                        <span style="position: absolute; top: -23px; left: -1px; font-size: 1.1rem; color: #2563eb; font-weight: 900; line-height: 1;">④</span>
+                      </div>
+                    </td>
+                    
+                    <!-- ②번 가이드 타겟 -->
+                    <td class="p-1" style="position: relative;">
+                      <div class="border text-center py-0 fw-bold" style="font-size: 0.85rem; height: 26px; line-height: 24px; border-radius: 6px; color: #1e293b; background-color: #e0f2fe; border-color: #bae6fd !important;">김철수</div>
+                      
+                      <!-- ②번 가이드 오버레이 -->
+                      <div style="position: absolute; border: 3px solid #2563eb; top: 3px; left: 3px; right: 3px; bottom: 3px; border-radius: 5px; pointer-events: none; z-index: 10;">
+                        <span style="position: absolute; top: -23px; left: -1px; font-size: 1.1rem; color: #2563eb; font-weight: 900; line-height: 1;">②</span>
+                      </div>
+                    </td>
+                    
+                    <!-- ③번 가이드 타겟 -->
+                    <td class="p-1" style="position: relative;">
+                      <div class="border text-center py-0 fw-bold" style="font-size: 0.85rem; height: 26px; line-height: 24px; border-radius: 6px; color: #1e293b; background-color: #fee2e2; border-color: #fca5a5 !important;">이영희</div>
+                      
+                      <!-- ③번 가이드 오버레이 -->
+                      <div style="position: absolute; border: 3px solid #2563eb; top: 3px; left: 3px; right: 3px; bottom: 3px; border-radius: 5px; pointer-events: none; z-index: 10;">
+                        <span style="position: absolute; top: -23px; left: -1px; font-size: 1.1rem; color: #2563eb; font-weight: 900; line-height: 1;">③</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- ①번 가이드 타겟 -->
+            <div class="bg-white p-2.5 rounded-3 shadow border text-left" style="position: absolute; top: 125px; left: 100px; width: 230px; z-index: 20; font-size: 0.8rem;">
+              <div class="fw-bold border-bottom pb-1.5 mb-2" style="font-size: 0.85rem; color: #1d4ed8;"><i class="bi bi-check2-circle"></i> 학생 선택</div>
+              <div class="d-flex flex-wrap gap-1.5">
+                <span class="badge bg-primary px-2.5 py-1 rounded-pill" style="font-size: 0.78rem;">김철수 <i class="bi bi-x-lg" style="font-size: 0.55rem; vertical-align: middle;"></i></span>
+                <span class="badge bg-light text-dark border px-2.5 py-1 rounded-pill" style="font-size: 0.78rem;">이영희</span>
+                <span class="badge bg-light text-dark border px-2.5 py-1 rounded-pill" style="font-size: 0.78rem;">박지민</span>
+              </div>
+              
+              <!-- ①번 가이드 오버레이 -->
+              <div style="position: absolute; border: 3px solid #2563eb; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 6px; pointer-events: none; z-index: 21;">
+                <span style="position: absolute; top: -28px; left: -1px; font-size: 1.25rem; color: #2563eb; font-weight: 900; line-height: 1;">①</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3단계: 배치 모드 선택과 크기 설정 (자리배치 vs 모둠배치 개편 슬라이드) -->
+    <div class="section-card">
+      <div class="step-header">
+        <span class="step-title"><i class="bi bi-grid-3x3-gap-fill me-2 text-primary"></i>3. 자리 배치 / 모둠 배치 모드 선택과 크기 설정</span>
+        <span class="step-number">설명 03</span>
+      </div>
+      <div class="row g-0">
+        <div class="col-lg-6 p-4">
+          <p class="desc-text">자리배치/모둠배치 방법 안내입니다.</p>
+          <ul class="manual-list">
+            <li class="manual-step" data-step="1">
+              <div class="manual-step-title">배치 모드 선택 (자리 배치 / 모둠 배치)</div>
+              <div class="manual-step-desc">
+                배치 모드 선택 단추에서 <strong>자리 배치</strong> 또는 <strong>모둠 배치</strong> 중 원하는 형태를 클릭하여 모드를 결정합니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="2">
+              <div class="manual-step-title">학년 및 반 지정</div>
+              <div class="manual-step-desc">
+                배치할 학급의 학년 및 반 드롭다운 목록에서 대상을 골라 학급 구성을 매핑합니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="3">
+              <div class="manual-step-title">자리 배치 크기 설정 (줄 개수, 한 줄 인원)</div>
+              <div class="manual-step-desc">
+                자리 배치 모드 상태일 때 활성화됩니다. 줄 개수와 한 줄 인원을 골라주면, 해당하는 만큼 책상 칸이 아래에 실시간으로 펼쳐집니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="4">
+              <div class="manual-step-title">모둠 배치 크기 설정 (모둠당 인원)</div>
+              <div class="manual-step-desc">
+                모둠 배치 모드 상태일 때 활성화됩니다. 모둠당 인원을 골라주면 모둠 바구니 자리가 실시간으로 마련됩니다.
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="col-lg-6 graphic-box" style="gap: 15px; min-height: 480px; padding: 15px;">
+          
+          <!-- [상단] 자리 배치 툴바 -->
+          <div class="bg-white p-2.5 rounded-4 border shadow-sm d-flex align-items-center justify-content-start gap-2" style="width: 530px; z-index: 5;">
+            <!-- 자리 배치 활성화 버튼 -->
+            <div class="mock-toolbar-btn" style="background-color: #e0e7ff; border: 1px solid #4f46e5; color: #4f46e5; height: 32px; width: 100px; padding: 0; font-size: 0.8rem; border-radius: 8px;">
+              <i class="bi bi-grid-3x3-gap-fill" style="font-size: 0.88rem;"></i> 자리 배치
+            </div>
+            
+            <!-- 모둠 배치 비활성화 버튼 -->
+            <div class="mock-toolbar-btn" style="background-color: #f1f5f9; color: #475569; height: 32px; width: 100px; padding: 0; font-size: 0.8rem; border-radius: 8px;">
+              <i class="bi bi-people-fill" style="font-size: 0.88rem;"></i> 모둠 배치
+            </div>
+
+            <!-- 구분선 -->
+            <div style="width: 1px; height: 18px; background-color: #cbd5e1;"></div>
+
+            <!-- ②번 가이드 영역 (학년 & 반 드롭다운) -->
+            <div style="position: relative; display: flex; gap: 4px;">
+              <div class="mock-toolbar-select" style="height: 32px; width: 62px; font-size: 0.78rem;">학년</div>
+              <div class="mock-toolbar-select" style="height: 32px; width: 62px; font-size: 0.78rem;">반</div>
+
+              <!-- ②번 가이드 오버레이 -->
+              <div style="position: absolute; border: 3px solid #2563eb; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 6px; pointer-events: none; z-index: 10;">
+                <span style="position: absolute; top: -21px; left: -1px; font-size: 1.1rem; color: #2563eb; font-weight: 900; line-height: 1;">②</span>
+              </div>
+            </div>
+
+            <!-- 구분선 -->
+            <div style="width: 1px; height: 18px; background-color: #cbd5e1;"></div>
+
+            <!-- ③번 가이드 영역 -->
+            <div style="position: relative; display: flex; gap: 4px;">
+              <div class="mock-toolbar-select" style="height: 32px; width: 75px; font-size: 0.78rem;">줄 개수</div>
+              <div class="mock-toolbar-select" style="height: 32px; width: 85px; font-size: 0.78rem;">한 줄 인원</div>
+
+              <!-- ③번 가이드 오버레이 -->
+              <div style="position: absolute; border: 3px solid #2563eb; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 6px; pointer-events: none; z-index: 10;">
+                <span style="position: absolute; top: -21px; left: -1px; font-size: 1.1rem; color: #2563eb; font-weight: 900; line-height: 1;">③</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- [중앙-상단] 자리 배치 방향 위쪽 화살표 -->
+          <div class="d-flex justify-content-center w-100" style="margin-top: -8px; margin-bottom: -8px;">
+            <div style="width: 250px; text-align: left; padding-left: 55px;">
+              <i class="bi bi-arrow-up text-primary" style="font-size: 1.8rem; font-weight: 900; -webkit-text-stroke: 1px #2563eb;"></i>
+            </div>
+          </div>
+
+          <!-- [중앙] 모드 선택 카드 2종 -->
+          <div class="d-flex justify-content-center align-items-center gap-4 p-2 w-100" style="background: transparent; position: relative; max-width: 440px;">
+            
+            <!-- 자리 배치 모드 카드 -->
+            <div class="mock-tab-card" style="width: 110px; height: 110px; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); position: relative;">
+              <i class="bi bi-grid-3x3-gap-fill mb-2" style="font-size: 1.9rem; color: #4f46e5;"></i>
+              <span class="fw-bold" style="font-size: 0.8rem; color: #1e293b;">자리 배치</span>
+              
+              <!-- ①번 가이드 오버레이 -->
+              <div style="position: absolute; border: 3px solid #2563eb; top: -5px; left: -5px; right: -5px; bottom: -5px; border-radius: 14px; pointer-events: none; z-index: 10;">
+                <span style="position: absolute; top: -28px; left: -1px; font-size: 1.25rem; color: #2563eb; font-weight: 900; line-height: 1;">①</span>
+              </div>
+            </div>
+            
+            <!-- 모둠 배치 모드 카드 -->
+            <div class="mock-tab-card" style="width: 110px; height: 110px; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); position: relative;">
+              <i class="bi bi-people mb-2" style="font-size: 1.9rem; color: #6366f1;"></i>
+              <span class="fw-bold" style="font-size: 0.8rem; color: #1e293b;">모둠 배치</span>
+
+              <!-- 모둠 배치 카드 오버레이 -->
+              <div style="position: absolute; border: 3px solid #2563eb; top: -5px; left: -5px; right: -5px; bottom: -5px; border-radius: 14px; pointer-events: none; z-index: 10;"></div>
+            </div>
+          </div>
+
+          <!-- [중앙-하단] 모둠 배치 방향 아래쪽 화살표 -->
+          <div class="d-flex justify-content-center w-100" style="margin-top: -8px; margin-bottom: -8px;">
+            <div style="width: 250px; text-align: right; padding-right: 55px;">
+              <i class="bi bi-arrow-down text-primary" style="font-size: 1.8rem; font-weight: 900; -webkit-text-stroke: 1px #2563eb;"></i>
+            </div>
+          </div>
+
+          <!-- [하단] 모둠 배치 툴바 -->
+          <div class="bg-white p-2.5 rounded-4 border shadow-sm d-flex align-items-center justify-content-start gap-2" style="width: 530px; z-index: 5;">
+            <!-- 모둠 배치 활성화 버튼 -->
+            <div class="mock-toolbar-btn" style="background-color: #e0e7ff; border: 1px solid #4f46e5; color: #4f46e5; height: 32px; width: 100px; padding: 0; font-size: 0.8rem; border-radius: 8px;">
+              <i class="bi bi-people-fill" style="font-size: 0.88rem;"></i> 모둠 배치
+            </div>
+
+            <!-- 구분선 -->
+            <div style="width: 1px; height: 18px; background-color: #cbd5e1;"></div>
+
+            <!-- 학년/반 -->
+            <div style="display: flex; gap: 4px;">
+              <div class="mock-toolbar-select" style="height: 32px; width: 62px; font-size: 0.78rem;">학년</div>
+              <div class="mock-toolbar-select" style="height: 32px; width: 62px; font-size: 0.78rem;">반</div>
+            </div>
+
+            <!-- 구분선 -->
+            <div style="width: 1px; height: 18px; background-color: #cbd5e1;"></div>
+
+            <!-- ④번 가이드 영역 (모둠당 인원) -->
+            <div style="position: relative;">
+              <div class="mock-toolbar-select" style="height: 32px; width: 100px; font-size: 0.78rem;">모둠당 인원</div>
+
+              <!-- ④번 가이드 오버레이 -->
+              <div style="position: absolute; border: 3px solid #2563eb; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 6px; pointer-events: none; z-index: 10;">
+                <span style="position: absolute; top: -21px; left: -1px; font-size: 1.1rem; color: #2563eb; font-weight: 900; line-height: 1;">④</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 4단계: 교실 책상 스왑 및 플로팅 컨트롤러 기능 가이드 -->
+    <div class="section-card">
+      <div class="step-header">
+        <span class="step-title"><i class="bi bi-layout-text-window-reverse me-2 text-primary"></i>4. 배치 조작판 플로팅 컨트롤러 기능 설명 가이드</span>
+        <span class="step-number">설명 04</span>
+      </div>
+      
+      <!-- 텍스트 영역 없이 가로 전체 12칸을 예시 이미지로 꽉 채움 -->
+      <div class="row g-0">
+        <div class="col-12 p-4 bg-light d-flex flex-column align-items-center justify-content-center" style="position: relative; min-height: 480px;">
+          
+          <!-- 교실 레이아웃 모형 컨테이너 -->
+          <div class="bg-white p-4 rounded-4 border shadow w-100" style="max-width: 960px; min-height: 380px; position: relative;">
+            
+            <!-- [상단 중앙] 교탁 -->
+            <div class="d-flex justify-content-center mb-4">
+              <div class="fw-bold text-white d-flex align-items-center justify-content-center" style="width: 180px; height: 36px; background-color: #334155; border-radius: 6px; font-size: 0.85rem; letter-spacing: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">교 탁</div>
+            </div>
+
+            <!-- [좌측 상단] 성별 플로팅 컨트롤러 -->
+            <div class="d-flex flex-column gap-1.5 p-2 bg-white rounded-3 shadow-sm border" style="position: absolute; top: 20px; left: 20px; z-index: 10;">
+              <div class="gender-circle-btn">남</div>
+              <div class="gender-circle-btn">여</div>
+              <div class="gender-circle-btn text-danger" style="font-size: 0.72rem;">해제</div>
+
+              <!-- ①번 가이드 오버레이 (파란색 #2563eb) -->
+              <div style="position: absolute; border: 3px solid #2563eb; top: -4px; left: -4px; right: -4px; bottom: -4px; border-radius: 12px; pointer-events: none; z-index: 11;">
+                <span style="position: absolute; top: -28px; left: -1px; font-size: 1.25rem; color: #2563eb; font-weight: 900; line-height: 1;">①</span>
+              </div>
+            </div>
+
+            <!-- [좌측 하단] 저장 및 불러오기 버튼 세트 -->
+            <div class="d-flex flex-column gap-2" style="position: absolute; bottom: 20px; left: 20px; z-index: 10;">
+              <!-- 불러오기 -->
+              <div class="gender-circle-btn" style="width: 44px; height: 44px; font-size: 1.25rem; cursor: pointer; color: #4f46e5;">
+                <i class="bi bi-cloud-arrow-up"></i>
+              </div>
+              <!-- 저장 -->
+              <div class="gender-circle-btn" style="width: 44px; height: 44px; font-size: 1.25rem; cursor: pointer; color: #10b981;">
+                <i class="bi bi-download"></i>
+              </div>
+
+              <!-- ②번 가이드 오버레이 (초록색 #10b981) -->
+              <div style="position: absolute; border: 3px solid #10b981; top: -4px; left: -4px; right: -4px; bottom: -4px; border-radius: 12px; pointer-events: none; z-index: 11;">
+                <span style="position: absolute; top: -28px; left: -1px; font-size: 1.25rem; color: #10b981; font-weight: 900; line-height: 1;">②</span>
+              </div>
+            </div>
+
+            <!-- [중앙] 자리 책상 그리드 -->
+            <div class="d-flex flex-column align-items-center gap-3 w-100 mt-2" style="padding: 0 100px;">
+              <!-- 1줄 -->
+              <div class="d-flex justify-content-center gap-4 w-100">
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  
+                  <!-- ④번 가이드 타겟 -->
+                  <div class="desk-unit desk-seat" style="position: relative; font-weight: 800;">
+                    자리 <i class="bi bi-lock-fill text-warning ms-0.5" style="font-size: 0.72rem; vertical-align: middle;"></i>
+                    
+                    <!-- ④번 가이드 오버레이 (노란색 #eab308) -->
+                    <div style="position: absolute; border: 3px solid #eab308; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 8px; pointer-events: none; z-index: 10;">
+                      <span style="position: absolute; top: -21px; left: -1px; font-size: 1.1rem; color: #eab308; font-weight: 900; line-height: 1;">④</span>
+                    </div>
+                  </div>
+                  
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+              </div>
+              <!-- 2줄 -->
+              <div class="d-flex justify-content-center gap-4 w-100">
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+              </div>
+              <!-- 3줄 (우측 빈공간 포함) -->
+              <div class="d-flex justify-content-center gap-4 w-100">
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-seat">자리</div>
+                </div>
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-seat">자리</div>
+                  <div class="desk-unit desk-empty">빈 공간</div>
+                </div>
+                <div class="d-flex gap-1 bg-light p-1 rounded-2 border">
+                  <div class="desk-unit desk-empty">빈 공간</div>
+                  <div class="desk-unit desk-empty">빈 공간</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- [우측 영역] 여러 설정 아이콘 및 배치 시작 -->
+            <div class="d-flex flex-column align-items-end gap-2" style="position: absolute; bottom: 20px; right: 20px; z-index: 10;">
+              <div class="right-setting-btn"><i class="bi bi-palette"></i>스킨: 기본</div>
+              <div class="right-setting-btn"><i class="bi bi-brightness-high"></i>고대비: OFF</div>
+              <div class="right-setting-btn"><i class="bi bi-arrow-counterclockwise"></i>초기화</div>
+              <div class="right-setting-btn"><i class="bi bi-fullscreen"></i>크게 보기</div>
+              <div class="right-setting-btn" style="width: 100px;"><i class="bi bi-volume-up"></i>긴장 모드: OFF</div>
+              
+              <!-- 배치 시작 버튼 -->
+              <button class="btn btn-primary d-flex align-items-center justify-content-center gap-1.5 fw-bold mt-2" style="height: 38px; font-size: 0.85rem; border-radius: 12px; background-color: #4f46e5; border-color: #4f46e5; box-shadow: 0 4px 6px rgba(79,70,229,0.2);">
+                <i class="bi bi-shuffle"></i> 배치 시작
+              </button>
+
+              <!-- ③번 가이드 오버레이 (보라색 #8b5cf6) -->
+              <div style="position: absolute; border: 3px solid #8b5cf6; top: -6px; left: -6px; right: -6px; bottom: -4px; border-radius: 12px; pointer-events: none; z-index: 11;">
+                <span style="position: absolute; top: -28px; left: -1px; font-size: 1.25rem; color: #8b5cf6; font-weight: 900; line-height: 1;">③</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 하단 배치 조작판 가이드 설명 카드 -->
+          <div class="w-100 bg-white border rounded-4 p-4 mt-4 shadow-sm" style="max-width: 960px; font-size: 0.9rem; text-align: left;">
+            <div class="fw-bold text-dark border-bottom pb-2 mb-3" style="font-size: 1.05rem;"><i class="bi bi-info-circle-fill text-primary"></i> 설명 04 조작 스위치 상세 가이드</div>
+            <div class="row g-3">
+              <div class="col-md-3 border-end">
+                <div class="fw-bold mb-1.5" style="font-size: 0.95rem; color: #2563eb;">① 성별 전용석 지정 스위치</div>
+                <div class="text-secondary" style="font-size: 0.85rem;">
+                  '남' 또는 '여' 동그라미를 누른 뒤 빈 자리 책상을 선택하면, 해당 자리를 그 성별의 학생만 앉을 수 있는 성별 지정석으로 변경합니다. '해제'를 눌러 해제할 수 있습니다.
+                </div>
+              </div>
+              <div class="col-md-3 border-end">
+                <div class="fw-bold mb-1.5" style="font-size: 0.95rem; color: #10b981;">② 기록 저장 및 불러오기</div>
+                <div class="text-secondary" style="font-size: 0.85rem;">
+                  상단의 구름 화살표 버튼을 통해 과거에 동기화해 둔 반 자리배치 기록들을 불러옵니다. 아래의 파일 저장 아이콘을 클릭하여 현 배치를 기기에 다운로드 백업 보관합니다.
+                </div>
+              </div>
+              <div class="col-md-3 border-end">
+                <div class="fw-bold mb-1.5" style="font-size: 0.95rem; color: #8b5cf6;">③ 환경 설정 및 발표 스위치</div>
+                <div class="text-secondary" style="font-size: 0.85rem;">
+                  교실 스킨 변경, 빔프로젝터용 고대비, 드럼 발표 긴장 효과의 설정값들을 토글 변경하는 스위치 세트입니다. 최종 설정 후 '배치 시작'을 눌러 배치를 자동 연산합니다.
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="fw-bold mb-1.5" style="font-size: 0.95rem; color: #eab308;">④ 특정 자리 고정 기능</div>
+                <div class="text-secondary" style="font-size: 0.85rem;">
+                  이미 배치된 교실 화면에서 특정 자리를 선택하면 해당 자리에 학생을 고정할 수 있습니다. 고정된 자리는 새로운 배치를 구동하더라도 섞이지 않고 그대로 유지됩니다.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 5단계: 수동 드래그 앤 드롭 자리 교환 -->
+    <div class="section-card">
+      <div class="step-header">
+        <span class="step-title"><i class="bi bi-mouse3-fill me-2 text-primary"></i>5. 마우스로 끌어서 자리 바꾸기 (드래그 앤 드롭)</span>
+        <span class="step-number">설명 05</span>
+      </div>
+      <div class="row g-0">
+        <div class="col-lg-7 p-4">
+          <p class="desc-text">학생들이 자리에 모두 배치된 이후, 마우스로 특정 학생의 책상을 다른 학생의 책상으로 끌고 가 수동으로 간편하게 자리를 교환하는 기법입니다.</p>
+          <ul class="manual-list">
+            <li class="manual-step" data-step="1">
+              <div class="manual-step-title">이동할 학생 카드 꾹 누르기 (드래그 시작)</div>
+              <div class="manual-step-desc">
+                자리를 옮기고자 하는 학생의 책상 이름표에 마우스 포인터를 대고 <strong>마우스 왼쪽 버튼을 꾹 누릅니다.</strong>
+              </div>
+            </li>
+            <li class="manual-step" data-step="2">
+              <div class="manual-step-title">원하는 다른 책상 위에 놓기 (드롭 완료)</div>
+              <div class="manual-step-desc">
+                마우스 단추를 누른 상태 그대로 바꿀 자리에 앉은 다른 학생의 책상 위까지 끌고 가(드래그) <strong>마우스 단추에서 손을 뗍니다(드롭).</strong>
+              </div>
+            </li>
+            <li class="manual-step" data-step="3">
+              <div class="manual-step-title">학생 자리의 실시간 맞교환 완결</div>
+              <div class="manual-step-desc">
+                두 학생의 배치 위치가 서로 교차하여 안전하게 맞교환됩니다. 한 학생이 사라지거나 빈자리가 남는 연산 충돌 없이 완벽한 대칭 이동이 실시간으로 수행됩니다.
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="col-lg-5 graphic-box" style="padding: 20px; min-height: 420px; background-color: #f1f5f9;">
+          
+          <!-- [상단] 교탁 -->
+          <div class="fw-bold text-white d-flex align-items-center justify-content-center mb-3" style="width: 120px; height: 26px; background-color: #334155; border-radius: 4px; font-size: 0.72rem; letter-spacing: 2px;">교 탁</div>
+
+          <!-- 교실 학생 배치 목업 보드 -->
+          <div class="d-flex flex-column gap-2.5 w-100" style="position: relative; max-width: 440px; font-size: 0.75rem;">
+            
+            <!-- 1줄 -->
+            <div class="d-flex justify-content-center gap-2 w-100">
+              <div class="d-flex gap-1 bg-white p-1 rounded-2 border">
+                <div class="desk-student-card desk-student-boy"><span style="font-size:0.55rem; color:#64748b;">10101</span><div class="fw-bold">홍길동</div></div>
+                <div class="desk-student-card desk-student-girl"><span style="font-size:0.55rem; color:#64748b;">10102</span><div class="fw-bold">김영희</div></div>
+              </div>
+              <div class="d-flex gap-1 bg-white p-1 rounded-2 border">
+                <div class="desk-student-card desk-student-boy"><span style="font-size:0.55rem; color:#64748b;">10103</span><div class="fw-bold">이철수</div></div>
+                <div class="desk-student-card desk-student-girl"><span style="font-size:0.55rem; color:#64748b;">10104</span><div class="fw-bold">박민지</div></div>
+              </div>
+              <div class="d-flex gap-1 bg-white p-1 rounded-2 border">
+                <div class="desk-student-card desk-student-boy"><span style="font-size:0.55rem; color:#64748b;">10105</span><div class="fw-bold">최재원</div></div>
+                <div class="desk-student-card desk-student-girl"><span style="font-size:0.55rem; color:#64748b;">10106</span><div class="fw-bold">정예진</div></div>
+              </div>
+            </div>
+
+            <!-- 2줄 (드래그 액션) -->
+            <div class="d-flex justify-content-center gap-2 w-100">
+              <div class="d-flex gap-1 bg-white p-1 rounded-2 border">
+                
+                <!-- ①번 가이드 타겟 -->
+                <div class="desk-student-card desk-student-boy" style="position: relative; border: 3px solid #2563eb !important; border-radius: 8px;">
+                  <span style="font-size:0.55rem; color:#64748b;">10109</span><div class="fw-bold">윤동주</div>
+                  
+                  <!-- ①번 가이드 오버레이 -->
+                  <div style="position: absolute; border: 3px solid #2563eb; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 7px; pointer-events: none; z-index: 10;">
+                    <span style="position: absolute; top: -21px; left: -1px; font-size: 1.05rem; color: #2563eb; font-weight: 900; line-height: 1;">①</span>
+                  </div>
+                </div>
+                
+                <div class="desk-student-card desk-student-girl"><span style="font-size:0.55rem; color:#64748b;">10110</span><div class="fw-bold">김소월</div></div>
+              </div>
+              <div class="d-flex gap-1 bg-white p-1 rounded-2 border">
+                <div class="desk-student-card desk-student-boy"><span style="font-size:0.55rem; color:#64748b;">10111</span><div class="fw-bold">이육사</div></div>
+                
+                <!-- ②번 가이드 타겟 -->
+                <div class="desk-student-card desk-student-girl" style="position: relative; border: 3px solid #2563eb !important; border-radius: 8px;">
+                  <span style="font-size:0.55rem; color:#64748b;">10112</span><div class="fw-bold">신사임당</div>
+                  
+                  <!-- ②번 가이드 오버레이 -->
+                  <div style="position: absolute; border: 3px solid #2563eb; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 7px; pointer-events: none; z-index: 10;">
+                    <span style="position: absolute; top: -21px; left: -1px; font-size: 1.05rem; color: #2563eb; font-weight: 900; line-height: 1;">②</span>
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex gap-1 bg-white p-1 rounded-2 border">
+                <div class="desk-student-card desk-student-girl"><span style="font-size:0.55rem; color:#64748b;">10113</span><div class="fw-bold">허난설헌</div></div>
+                <div class="desk-student-card desk-student-girl"><span style="font-size:0.55rem; color:#64748b;">10114</span><div class="fw-bold">나혜석</div></div>
+              </div>
+            </div>
+
+            <!-- 3줄 -->
+            <div class="d-flex justify-content-center gap-2 w-100">
+              <div class="d-flex gap-1 bg-white p-1 rounded-2 border">
+                <div class="desk-student-card desk-student-boy"><span style="font-size:0.55rem; color:#64748b;">10115</span><div class="fw-bold">이황</div></div>
+                <div class="desk-student-card desk-student-boy"><span style="font-size:0.55rem; color:#64748b;">10116</span><div class="fw-bold">이이</div></div>
+              </div>
+              <div class="d-flex gap-1 bg-white p-1 rounded-2 border">
+                <div class="desk-student-card desk-student-boy"><span style="font-size:0.55rem; color:#64748b;">10117</span><div class="fw-bold">장영실</div></div>
+                <div class="desk-student-card desk-student-boy" style="background-color: #f8fafc; border: 1.5px dashed #e2e8f0; color: #94a3b8; box-shadow: none;"><span style="font-size: 0.65rem;">빈 공간</span></div>
+              </div>
+              <div class="d-flex gap-1 bg-white p-1 rounded-2 border" style="border-color: transparent !important; background-color: transparent !important;">
+                <div class="desk-student-card" style="background-color: #f8fafc; border: 1.5px dashed #e2e8f0; color: #94a3b8; box-shadow: none;"><span style="font-size: 0.65rem;">빈 공간</span></div>
+                <div class="desk-student-card" style="background-color: #f8fafc; border: 1.5px dashed #e2e8f0; color: #94a3b8; box-shadow: none;"><span style="font-size: 0.65rem;">빈 공간</span></div>
+              </div>
+            </div>
+
+            <!-- 드래그 앤 드롭 방향 SVG 점선 화살표 곡선 연출 교정 -->
+            <svg style="position: absolute; top: 25px; left: 35px; width: 300px; height: 100px; pointer-events: none; z-index: 15;">
+              <path d="M 30 50 Q 125 0 220 44" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="4,4" />
+              <polygon points="220,44 208,42 216,32" fill="#2563eb" />
+            </svg>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6단계: 자리 배치 및 모둠 배치 수동 조정 -->
+    <div class="section-card">
+      <div class="step-header">
+        <span class="step-title"><i class="bi bi-arrows-move me-2 text-primary"></i>6. 수동으로 자리 이동 및 다른 모둠으로 이적하기 단계별 흐름 (드래그 앤 드롭)</span>
+        <span class="step-number">설명 06</span>
+      </div>
+      <div class="row g-0">
+        <div class="col-12 p-4 bg-light d-flex flex-column align-items-center justify-content-center" style="position: relative;">
+          
+          <!-- 1. [자리 배치 모드 예시 이미지 컷들] -->
+          <div class="bg-white p-4 rounded-4 border shadow-sm w-100 mb-3" style="position: relative;">
+            <div class="fw-bold mb-3 pb-1 border-bottom" style="font-size: 0.95rem; color: #2563eb;">
+              <i class="bi bi-grid-3x3-gap-fill text-primary me-1"></i> [자리 배치 모드] 빈 자리로 자리를 끌어와 재배치하는 흐름 (①번 파란색)
+            </div>
+            
+            <div class="d-flex align-items-center justify-content-center gap-4 flex-wrap">
+              
+              <!-- (왼쪽 컷): 4번째 이미지 모방 - 가득 차 있는 상태 -->
+              <div class="border rounded-4 p-3 bg-light text-center" style="width: 480px; font-size: 0.72rem; position: relative;">
+                <div class="badge bg-secondary mb-2" style="font-size: 0.78rem;">이전: 빈자리 없는 상태</div>
+                <div class="fw-bold text-white mb-2 mx-auto" style="width: 100px; height: 22px; background-color: #475569; border-radius: 4px; font-size: 0.72rem; line-height: 22px; letter-spacing: 2px;">교 탁</div>
+                
+                <div class="d-flex flex-column gap-1.5 mt-2">
+                  <!-- 1줄 -->
+                  <div class="d-flex justify-content-center gap-2">
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                  </div>
+                  <!-- 2줄 -->
+                  <div class="d-flex justify-content-center gap-2">
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <!-- 출발 대상 카드 가이드선 -->
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border border-primary" style="border-width: 2.5px !important;"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat" style="background-color: #e0e7ff; border-color: #2563eb;">자리</div></div>
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                  </div>
+                  <!-- 3줄 -->
+                  <div class="d-flex justify-content-center gap-2">
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-empty">빈 공간</div><div class="mini-desk-unit mini-desk-empty">빈 공간</div><div class="mini-desk-unit mini-desk-empty">빈 공간</div></div>
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-empty">빈 공간</div><div class="mini-desk-unit mini-desk-empty">빈 공간</div><div class="mini-desk-unit mini-desk-empty">빈 공간</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 화살표 결합 아이콘 -->
+              <div class="text-primary font-weight-bold text-center" style="font-size: 2.2rem;"><i class="bi bi-arrow-right-circle-fill"></i></div>
+
+              <!-- (오른쪽 컷): 5번째 이미지 모방 - 3줄의 빈자리에 자리가 드롭되어 분산 배치 완료된 상태 -->
+              <div class="border rounded-4 p-3 bg-light text-center" style="width: 480px; font-size: 0.72rem; position: relative;">
+                <div class="badge bg-success mb-2" style="font-size: 0.78rem;">이후: 빈자리 이동 완료 상태</div>
+                <div class="fw-bold text-white mb-2 mx-auto" style="width: 100px; height: 22px; background-color: #475569; border-radius: 4px; font-size: 0.72rem; line-height: 22px; letter-spacing: 2px;">교 탁</div>
+                
+                <div class="d-flex flex-column gap-1.5 mt-2">
+                  <!-- 1줄 -->
+                  <div class="d-flex justify-content-center gap-2">
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                  </div>
+                  <!-- 2줄 -->
+                  <div class="d-flex justify-content-center gap-2">
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <!-- 출발했던 자리는 '빈 공간'으로 변함 -->
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border border-primary" style="border-width: 2.5px !important;"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-empty" style="background-color: #fcfcfc;">빈 공간</div></div>
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                  </div>
+                  <!-- 3줄 -->
+                  <div class="d-flex justify-content-center gap-2">
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <!-- 이동 완료되어 빈 자리에 책상이 박힘 -->
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-seat" style="background-color: #eff6ff; border-color: #3b82f6;">자리</div><div class="mini-desk-unit mini-desk-empty">빈 공간</div><div class="mini-desk-unit mini-desk-empty">빈 공간</div></div>
+                    <div class="d-flex gap-1 bg-white p-1 rounded-2 border"><div class="mini-desk-unit mini-desk-empty">빈 공간</div><div class="mini-desk-unit mini-desk-empty">빈 공간</div><div class="mini-desk-unit mini-desk-empty">빈 공간</div></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 2. [자리 배치 모드 전용 텍스트 설명 박스] -->
+          <div class="w-100 bg-white border rounded-4 p-4 mb-4 shadow-sm" style="font-size: 0.9rem; text-align: left;">
+            <div class="fw-bold mb-1.5" style="font-size: 0.95rem; color: #2563eb;">
+              <i class="bi bi-grid-3x3-gap-fill text-primary me-1"></i> ① [자리 배치] 빈자리 이동 단계별 흐름 상세 설명
+            </div>
+            <div class="text-secondary" style="font-size: 0.88rem; line-height: 1.7;">
+              학생 배치 전후 상태에서 자리가 차 있는 책상을 마우스로 잡아 빈 공간(회색 점선) 영역으로 끌어다 드롭하면, 기존 자리와 서로 교환되지 않고 해당 빈 공간으로 책상의 위치가 즉각 단독 이동하여 재배치됩니다. </div>
+          </div>
+
+          <!-- 3. [모둠 배치 모드 예시 이미지 컷들] -->
+          <div class="bg-white p-4 rounded-4 border shadow-sm w-100 mb-3" style="position: relative;">
+            <div class="fw-bold mb-3 pb-1 border-bottom" style="font-size: 0.95rem; color: #10b981;">
+              <i class="bi bi-people-fill text-success me-1"></i> [모둠 배치 모드] 배치된 자리를 드래그해 다른 모둠의 빈 영역에 던져서 모둠원 이동하는 흐름 (②번 초록색)
+            </div>
+
+            <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
+              
+              <!-- (왼쪽 컷): 1단계 - 기본 삼각 모둠 배치 구조 -->
+              <div class="border rounded-4 p-3 bg-light text-center" style="width: 340px; font-size: 0.72rem;">
+                <div class="badge bg-secondary mb-2" style="font-size: 0.78rem;">1단계: 기본 삼각 모둠 (각 3명)</div>
+                <div class="d-flex flex-wrap gap-3.5 justify-content-center mt-2">
+                  <!-- 1모둠 (3명) -->
+                  <div class="mini-group-box-tri">
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="mini-desk-unit mini-desk-seat">자리</div>
+                  </div>
+                  <!-- 2모둠 (3명) -->
+                  <div class="mini-group-box-tri">
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="mini-desk-unit mini-desk-seat" style="background-color: #f0fdf4; border-color: #10b981; border-width: 1.5px;">자리</div>
+                  </div>
+                  <!-- 3모둠 (3명) -->
+                  <div class="mini-group-box-tri">
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="mini-desk-unit mini-desk-seat">자리</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 화살표 -->
+              <div class="text-success" style="font-size: 1.5rem;"><i class="bi bi-caret-right-fill"></i></div>
+
+              <!-- (가운데 컷): 2단계 - 2모둠 책상을 아래쪽 3모둠으로 드래그 중인 피드백 -->
+              <div class="border rounded-4 p-3 bg-light text-center" style="width: 340px; font-size: 0.72rem; position: relative;">
+                <div class="badge bg-primary mb-2" style="font-size: 0.78rem;">2단계: 2모둠 자리 잡고 3모둠으로 드래그</div>
+                <div class="d-flex flex-wrap gap-3.5 justify-content-center mt-2">
+                  <!-- 1모둠 -->
+                  <div class="mini-group-box-tri">
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="mini-desk-unit mini-desk-seat">자리</div>
+                  </div>
+                  <!-- 2모둠 -->
+                  <div class="mini-group-box-tri" style="position: relative;">
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    
+                    <!-- 아래 방향(3모둠 방향)으로 떨어지도록 position absolute 위치 조정 -->
+                    <div class="mini-desk-unit mini-desk-seat" style="background-color: #f0fdf4; border-color: #10b981; position: absolute; bottom: -30px; left: 42px; opacity: 0.85; z-index: 10; border-style: dashed; border-width: 1.5px;">자리</div>
+                  </div>
+                  <!-- 3모둠 -->
+                  <div class="mini-group-box-tri" style="border: 2px solid #2563eb !important; border-radius: 12px;">
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="mini-desk-unit mini-desk-seat" style="position: relative; border: 1.5px dashed #10b981 !important; background-color: #f0fdf4;">자리</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 화살표 -->
+              <div class="text-success" style="font-size: 1.5rem;"><i class="bi bi-caret-right-fill"></i></div>
+
+              <!-- (오른쪽 컷): 3단계 - 이적 완료 결과 -->
+              <div class="border rounded-4 p-3 bg-light text-center" style="width: 340px; font-size: 0.72rem;">
+                <div class="badge bg-success mb-2" style="font-size: 0.78rem;">3단계: 이적 완료 (2명 vs 4명)</div>
+                <div class="d-flex flex-wrap gap-3.5 justify-content-center mt-2">
+                  <!-- 1모둠 -->
+                  <div class="mini-group-box-tri">
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="mini-desk-unit mini-desk-seat">자리</div>
+                  </div>
+                  <!-- 2모둠 -->
+                  <div class="mini-group-box-tri" style="justify-content: center;">
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                  </div>
+                  <!-- 3모둠 -->
+                  <div class="mini-group-box-tri" style="height: 110px; justify-content: space-between;">
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat">자리</div></div>
+                    <div class="d-flex gap-1"><div class="mini-desk-unit mini-desk-seat">자리</div><div class="mini-desk-unit mini-desk-seat" style="background-color: #eff6ff; border-color: #3b82f6; border-width: 1.5px;">자리</div></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 4. [모둠 배치 모드 전용 텍스트 설명 박스] -->
+          <div class="w-100 bg-white border rounded-4 p-4 shadow-sm mt-3" style="font-size: 0.9rem; text-align: left;">
+            <div class="fw-bold mb-1.5" style="font-size: 0.95rem; color: #10b981;">
+              <i class="bi bi-people-fill text-success me-1"></i> ② [모둠 배치] 모둠 이적 및 인원 조정 단계별 흐름 상세 설명
+            </div>
+            <div class="text-secondary" style="font-size: 0.88rem; line-height: 1.7;">
+              모둠 삼각 배치 상태에서 특정 책상을 드래그하여 다른 모둠 박스 내부의 빈 영역(책상끼리 포개지거나 맞교환되지 않는 여백 영역)에 던지면, 기존 자리와 맞교환되지 않고 그 모둠의 4번째 구성원으로 소속이 완전히 이동하여 모둠 인원 수 조정을 완료합니다. </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 7단계: 배치제외/해제 및 인쇄용 PDF 다운로드 (사용자 요구사항: 텍스트 및 마우스 포인터 정밀 제거) -->
+    <div class="section-card">
+      <div class="step-header">
+        <span class="step-title"><i class="bi bi-person-dash me-2 text-primary"></i>7. 배치 제외 학생 지정/해제 및 인쇄용 PDF 다운로드</span>
+        <span class="step-number">설명 07</span>
+      </div>
+      <div class="row g-0">
+        <div class="col-lg-7 p-4">
+          <p class="desc-text">전학·결석생을 배치 목록에서 빼거나 다시 원래대로 복원하는 조작법, 그리고 프린트 잉크를 크게 아끼는 인쇄용 PDF 저장 방식을 설명합니다.</p>
+          <ul class="manual-list">
+            <li class="manual-step" data-step="1">
+              <div class="manual-step-title">배치 제외 설정 (결석 및 전학생)</div>
+              <div class="manual-step-desc">
+                배치 제어 툴바의 <strong>'배치 제외'</strong> 드롭다운을 클릭한 후 나타나는 목록에서 제외할 학생의 이름(예: <code>윤동주(9)</code>)을 클릭하면 해당 학생이 즉각 자리 배치 연산에서 제외됩니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="2">
+              <div class="manual-step-title">제외 학생 목록에서 다시 빼기 (원래대로 명단 복구)</div>
+              <div class="manual-step-desc">
+                제외된 학생이 생기면 툴바 오른쪽에 <strong>'제외 학생(인원수)'</strong> 드롭다운이 활성화됩니다.
+                해당 드롭다운을 열고 빨간색 글자로 표시된 학생(예: <code>이육사(11)[복구]</code>)을 <strong>다시 클릭</strong>하면, 제외 목록에서 완전히 빠져나와 <strong>정상 배치 대상 학생으로 즉시 복구</strong>됩니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="3">
+              <div class="manual-step-title">잉크 절약 모드 PDF 다운로드</div>
+              <div class="manual-step-desc">
+                화면 상단의 <strong>'PDF 다운로드'</strong>를 누르면, 프린터 잉크 토너를 아끼기 위해 교실의 갈색/검정 테두리 스킨을 투명한 <strong>순백색 배경</strong>으로 강제 리셋합니다.
+              </div>
+            </li>
+            <li class="manual-step" data-step="4">
+              <div class="manual-step-title">자물쇠 숨김 및 고해상도 인쇄 변환</div>
+              <div class="manual-step-desc">
+                인쇄물에 방해가 되는 자물쇠 그림이나 조작용 플러스/마이너스 버튼을 투명하게 숨겨 오직 학생의 이름표만 깔끔하게 정돈된 배치도를 A4 규격 PDF 파일로 즉시 내려받습니다.
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="col-lg-5 graphic-box" style="gap: 15px; padding: 20px; min-height: 460px;">
+          
+          <!-- [상단 보드]: 실제 드롭다운 메뉴 두 종류 (마우스 포인터 완전히 제거) -->
+          <div class="bg-white p-4 rounded-4 border shadow-sm w-100 d-flex justify-content-center gap-4" style="max-width: 440px; position: relative; min-height: 240px; align-items: flex-start; background-color: #fafbfc;">
+            
+            <!-- ① 왼쪽 드롭다운: 배치 제외 -->
+            <div class="d-flex flex-column align-items-center">
+              <div class="mock-dropdown-header" style="width: 140px; border-radius: 6px 6px 0 0; border-bottom: none;">배치 제외</div>
+              <div class="mock-dropdown-container" style="width: 140px; border-radius: 0 0 6px 6px; border-top: none; position: relative;">
+                <div class="mock-dropdown-list" style="max-height: 155px; overflow-y: hidden; padding-right: 8px;">
+                  <div class="mock-dropdown-item active-blue" style="font-size: 0.78rem; padding: 4px 10px;">배치 제외</div>
+                  <div class="mock-dropdown-item" style="font-size: 0.78rem; padding: 4px 10px; color: #334155;">윤동주(9)</div>
+                  <div class="mock-dropdown-item" style="font-size: 0.78rem; padding: 4px 10px; color: #334155;">김소월(10)</div>
+                  <div class="mock-dropdown-item" style="font-size: 0.78rem; padding: 4px 10px; color: #334155;">이육사(11)</div>
+                  <div class="mock-dropdown-item" style="font-size: 0.78rem; padding: 4px 10px; color: #334155;">신사임당(12)</div>
+                  <div class="mock-dropdown-item" style="font-size: 0.78rem; padding: 4px 10px; color: #334155;">허난설헌(13)</div>
+                </div>
+                <div style="position: absolute; top: 22px; right: 2px; width: 6px; bottom: 4px; background-color: #e2e8f0; border-radius: 3px;">
+                  <div style="position: absolute; top: 0; left: 0; right: 0; height: 60px; background-color: #94a3b8; border-radius: 3px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ② 오른쪽 드롭다운: 제외 학생(2) (요구사항: 마우스 포인터 완전히 제거) -->
+            <div class="d-flex flex-column align-items-center">
+              <div class="mock-dropdown-header" style="width: 150px; border-radius: 6px 6px 0 0; border-bottom: none; color: #dc2626;">제외 학생(2)</div>
+              <div class="mock-dropdown-container" style="width: 150px; border-radius: 0 0 6px 6px; border-top: none; position: relative;">
+                <div class="mock-dropdown-list">
+                  <div class="mock-dropdown-item active-blue" style="font-size: 0.78rem; padding: 4px 10px;">제외 학생(2)</div>
+                  <div class="mock-dropdown-item" style="font-size: 0.78rem; padding: 4px 10px; color: #dc2626;">윤동주(9)[복구]</div>
+                  <div class="mock-dropdown-item" style="font-size: 0.78rem; padding: 4px 10px; color: #dc2626; background-color: #fef2f2;">이육사(11)[복구]</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- [중앙 연결 화살표] -->
+          <div class="text-secondary" style="font-size: 0.85rem; margin-top: -5px; margin-bottom: -5px;"><i class="bi bi-chevron-double-down"></i></div>
+
+          <!-- [하단 보드]: PDF 인쇄 필터 비교 -->
+          <div class="d-flex gap-3 justify-content-center w-100" style="max-width: 440px;">
+            <!-- 일반 화면 뷰 -->
+            <div class="bg-warning text-center p-2 rounded-3 border border-warning shadow-sm" style="width: 150px; background: linear-gradient(135deg, #fef3c7, #fcd34d); opacity: 0.8;">
+              <span class="badge bg-dark mb-1" style="font-size:0.55rem;">화면 뷰 (우드 스킨)</span>
+              <div class="fw-bold text-dark" style="font-size:0.75rem;">10109 윤동주</div>
+              <div class="text-warning mt-1" style="font-size:0.8rem;"><i class="bi bi-lock-fill"></i></div>
+            </div>
+            
+            <div class="d-flex align-items-center text-primary" style="font-size: 1.3rem;"><i class="bi bi-arrow-right"></i></div>
+            
+            <!-- PDF 인쇄 변환 뷰 -->
+            <div class="bg-white text-center p-2 rounded-3 border shadow-sm" style="width: 150px; border-color: #cbd5e1 !important; border-width: 1.5px !important;">
+              <span class="badge bg-secondary mb-1" style="font-size:0.55rem; background-color: #94a3b8 !important;">PDF 인쇄용 (순백색)</span>
+              <div class="fw-bold text-dark" style="font-size:0.75rem;">10109 윤동주</div>
+              <div class="text-white mt-1" style="font-size:0.8rem;"><i class="bi bi-lock-fill" style="opacity: 0;"></i></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="footer-section text-center mt-5 bg-dark text-white-50 py-4 border-top">
+    <div class="container">
+      <p class="mb-2"><i class="bi bi-journal-check"></i> 스마트 자리/모둠 배치 시스템 상세 조작 설명서 (교안)</p>
+      <p class="mb-0" style="font-size: 0.8rem;">© 2026 Smart Seat Arranger. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
